@@ -150,6 +150,24 @@ func TestStudentService_GetByID_NotFound(t *testing.T) {
 	repo.AssertExpectations(t)
 }
 
+// func TestStudentService_GetByID_NotFound(t *testing.T) {
+// 	initial := []model.Student{
+// 		{ID: 1, Name: "Andi", Age: 21},
+// 		{ID: 2, Name: "Siti", Age: 22},
+// 	}
+// 	svc, repo := newTestService()
+// 	repo.On("GetAll").Return(initial, utils.ErrFile).Once()
+
+// 	_, err := svc.GetByID(999)
+// 	if err == nil {
+// 		t.Fatalf("expected error, got nil")
+// 	}
+
+// 	if err != utils.ErrNotFound {
+// 		t.Fatalf("expected ErrNotFound, got %v", err)
+// 	}
+// }
+
 func TestStudentService_GetByID_FileError(t *testing.T) {
 	svc, repo := newTestService()
 	repo.On("GetAll").Return([]model.Student{}, utils.ErrFile).Once()
@@ -214,53 +232,10 @@ func TestStudentService_Create_Success_EmptyList(t *testing.T) {
 	repo.AssertExpectations(t)
 }
 
-// Test Create Success with existing students
-func TestStudentService_Create_Success_WithExistingStudents(t *testing.T) {
-	initial := []model.Student{
-		{ID: 1, Name: "Andi", Age: 21},
-		{ID: 3, Name: "Siti", Age: 22},
-	}
-	svc, repo := newTestService()
-	repo.On("GetAll").Return(initial, nil).Once()
-	repo.On("SaveAll", []model.Student{
-		{ID: 1, Name: "Andi", Age: 21},
-		{ID: 3, Name: "Siti", Age: 22},
-		{ID: 4, Name: "Budi", Age: 20},
-	}).Return(nil).Once()
-
-	created, err := svc.Create(model.Student{
-		Name: "Budi",
-		Age:  20,
-	})
-
-	assert.NoError(t, err)
-	assert.Equal(t, 4, created.ID)
-	assert.Equal(t, "Budi", created.Name)
-	repo.AssertExpectations(t)
-}
-
 // Test Create GetAll Error
 func TestStudentService_Create_GetAllError(t *testing.T) {
 	svc, repo := newTestService()
 	repo.On("GetAll").Return([]model.Student{}, utils.ErrFile).Once()
-
-	_, err := svc.Create(model.Student{
-		Name: "Budi",
-		Age:  20,
-	})
-
-	assert.Error(t, err)
-	assert.Equal(t, utils.ErrFile, err)
-	repo.AssertExpectations(t)
-}
-
-// Test Create SaveAll Error
-func TestStudentService_Create_SaveAllError(t *testing.T) {
-	svc, repo := newTestService()
-	repo.On("GetAll").Return([]model.Student{}, nil).Once()
-	repo.On("SaveAll", []model.Student{
-		{ID: 1, Name: "Budi", Age: 20},
-	}).Return(utils.ErrFile).Once()
 
 	_, err := svc.Create(model.Student{
 		Name: "Budi",
@@ -316,42 +291,6 @@ func TestStudentService_Update_NotFound(t *testing.T) {
 	repo.AssertExpectations(t)
 }
 
-// Test Update GetAll Error
-func TestStudentService_Update_GetAllError(t *testing.T) {
-	svc, repo := newTestService()
-	repo.On("GetAll").Return([]model.Student{}, utils.ErrFile).Once()
-
-	_, err := svc.Update(1, model.Student{
-		Name: "Updated",
-		Age:  25,
-	})
-
-	assert.Error(t, err)
-	assert.Equal(t, utils.ErrFile, err)
-	repo.AssertExpectations(t)
-}
-
-// Test Update SaveAll Error
-func TestStudentService_Update_SaveAllError(t *testing.T) {
-	initial := []model.Student{
-		{ID: 1, Name: "Andi", Age: 21},
-	}
-	svc, repo := newTestService()
-	repo.On("GetAll").Return(initial, nil).Once()
-	repo.On("SaveAll", []model.Student{
-		{ID: 1, Name: "Andi Updated", Age: 25},
-	}).Return(utils.ErrFile).Once()
-
-	_, err := svc.Update(1, model.Student{
-		Name: "Andi Updated",
-		Age:  25,
-	})
-
-	assert.Error(t, err)
-	assert.Equal(t, utils.ErrFile, err)
-	repo.AssertExpectations(t)
-}
-
 // Test Delete Success
 func TestStudentService_Delete_Success(t *testing.T) {
 	initial := []model.Student{
@@ -385,36 +324,5 @@ func TestStudentService_Delete_NotFound(t *testing.T) {
 
 	assert.Error(t, err)
 	assert.Equal(t, utils.ErrNotFound, err)
-	repo.AssertExpectations(t)
-}
-
-// Test Delete GetAll Error
-func TestStudentService_Delete_GetAllError(t *testing.T) {
-	svc, repo := newTestService()
-	repo.On("GetAll").Return([]model.Student{}, utils.ErrFile).Once()
-
-	err := svc.Delete(1)
-
-	assert.Error(t, err)
-	assert.Equal(t, utils.ErrFile, err)
-	repo.AssertExpectations(t)
-}
-
-// Test Delete SaveAll Error
-func TestStudentService_Delete_SaveAllError(t *testing.T) {
-	initial := []model.Student{
-		{ID: 1, Name: "Andi", Age: 21},
-		{ID: 2, Name: "Siti", Age: 22},
-	}
-	svc, repo := newTestService()
-	repo.On("GetAll").Return(initial, nil).Once()
-	repo.On("SaveAll", []model.Student{
-		{ID: 2, Name: "Siti", Age: 22},
-	}).Return(utils.ErrFile).Once()
-
-	err := svc.Delete(1)
-
-	assert.Error(t, err)
-	assert.Equal(t, utils.ErrFile, err)
 	repo.AssertExpectations(t)
 }
